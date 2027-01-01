@@ -173,6 +173,10 @@ final class CardKeyStore: ObservableObject {
     private var cloudCursor: String?
     @Published var statusLoading = false
     @Published var statusError: String?
+    /// 停用名单：只有手动「停用这台设备」才会进这里
+    @Published var bannedDevices: [BannedDevice] = []
+    @Published var bannedLoading = false
+    @Published var bannedError: String?
 
     @Published var serviceBase: String {
         didSet { UserDefaults.standard.set(serviceBase, forKey: Self.baseKey) }
@@ -586,6 +590,47 @@ final class CardKeyStore: ObservableObject {
         return ok
     }
 
+    /// 拉停用名单
+    func loadBannedDevices() async {
+        guard !bannedLoading else { return }
+        bannedLoading = true
+        bannedError = nil
+        defer { bannedLoading = false }
+        do {
+            let token = try await resolveToken()
+            guard var components = URLComponents(url: try serviceURL("/bans"),
+                                                 resolvingAgainstBaseURL: false) else {
+                throw CardKeyError.badBase
+            }
+            components.queryItems = [
+                URLQueryItem(name: "token", value: token),
+                URLQueryItem(name: "limit", value: "500"),
+            ]
+            guard let url = components.url else { throw CardKeyError.badBase }
+            let json = try await getJSON(url)
+            guard let raw = json["items"] as? [[String: Any]] else {
+                throw CardKeyError.api("停用名单读不出来：\(String(String(describing: json).prefix(120)))")
+            }
+            bannedDevices = raw.compactMap { item -> BannedDevice? in
+                guard let device = item["device"] as? String else { return nil }
+                let at = (item["at"] as? NSNumber)?.doubleValue
+                return BannedDevice(device: device, at: at, why: item["why"] as? String)
+            }
+        } catch {
+            bannedError = message(from: error)
+        }
+    }
+
+    /// 把一台设备从停用名单里放出来
+    @discardableResult
+    func unbanDevice(_ device: String) async -> Bool {
+        let ok = await banRequest(target: "device", value: device, on: false, why: "")
+        if ok {
+            bannedDevices.removeAll { $0.device == device }
+        }
+        return ok
+    }
+
     /// 批量作废 / 恢复（一批泄露时一次搞定）。返回成功的张数
     @discardableResult
     func setCodesRevoked(_ codes: [String], on: Bool) async -> Int {
@@ -743,5 +788,35 @@ enum DeviceModelName {
         if let name = table[raw] { return name }
         if raw.hasPrefix("iPhone") || raw.hasPrefix("iPad") { return raw }
         return raw
+    }
+}
+
+// MARK: - 停用名单
+
+struct BannedDevice: Identifiable, Equatable {
+    var device: String
+    var at: Double?
+    var why: String?
+
+    var id: String { device }
+
+    /// 设备码太长，列表里只显示头尾
+    var shortDevice: String {
+        guard device.count > 18 else { return device }
+        return "\(device.prefix(8))…\(device.suffix(4))"
+    }
+
+    var atText: String {
+        guard let at else { return "时间未知" }
+        let date = Date(timeIntervalSince1970: at / 1000)
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "zh_CN")
+        formatter.dateFormat = "MM-dd HH:mm"
+        return formatter.string(from: date)
+    }
+
+    var whyText: String {
+        guard let why, !why.isEmpty else { return "没写原因" }
+        return why
     }
 }

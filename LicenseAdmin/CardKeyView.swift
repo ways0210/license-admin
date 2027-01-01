@@ -12,6 +12,7 @@ struct CardKeyView: View {
     @State private var shown: CardBatch?
     @State private var showSettings = false
     @State private var showLookup = false
+    @State private var showBanned = false
 
     private var errorBinding: Binding<Bool> {
         Binding(
@@ -131,6 +132,13 @@ struct CardKeyView: View {
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button {
+                        showBanned = true
+                    } label: {
+                        Image(systemName: "shield.slash")
+                    }
+                }
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button {
                         showLookup = true
                     } label: {
                         Image(systemName: "magnifyingglass")
@@ -176,6 +184,9 @@ struct CardKeyView: View {
             }
             .sheet(isPresented: $showLookup) {
                 CardLookupView(store: store, presetCode: nil)
+            }
+            .sheet(isPresented: $showBanned) {
+                BannedDeviceView(store: store)
             }
             .alert("出错了", isPresented: errorBinding) {
                 Button("好", role: .cancel) { store.errorMessage = nil }
@@ -411,7 +422,7 @@ struct CardBatchDetailView: View {
                     Task { _ = await store.setDeviceBanned(device, on: true) }
                 }
             } message: {
-                Text("这台手机下次联网就被挡在授权页，卡密本身还能给别人用。想放回来再往左滑点「恢复设备」。")
+                Text("这台手机下次联网就被挡在授权页，而且连新卡密也激活不了。卡密本身还能给别人用。想放回来，去卡密页右上角那个盾牌斜杠的「停用名单」里恢复。")
             }
             .alert("作废选中的 \(selected.count) 张卡密？", isPresented: $confirmBulkRevoke) {
                 Button("取消", role: .cancel) {}
@@ -781,7 +792,7 @@ struct CardCodeDetailView: View {
         } message: {
             Text(status?.blocked == true
                  ? "这台手机恢复后可以重新联网使用，手上的授权还在就不用重输卡密。"
-                 : "这台手机下次联网就会被挡在授权页，卡密本身还能发给别人用。")
+                 : "这台手机下次联网就会被挡在授权页，而且连新卡密也激活不了。卡密本身还能发给别人用。想放它回来，去卡密页右上角那个盾牌斜杠的「停用名单」里恢复。")
         }
         .alert(status?.revoked == true ? "恢复这张卡密？" : "作废这张卡密？",
                isPresented: $confirmRevoke) {
