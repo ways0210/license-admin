@@ -3,6 +3,11 @@ name: Build LicenseAdmin IPA
 on:
   push:
     branches: [main]
+    # 只改脚本/文档时不用重新编包
+    paths-ignore:
+      - 'scripts/**'
+      - 'docs/**'
+      - '**/*.md'
   workflow_dispatch:
 
 concurrency:
