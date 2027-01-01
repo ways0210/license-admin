@@ -1,0 +1,38 @@
+name: LicenseAdmin
+options:
+  bundleIdPrefix: com.sushenting
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+
+targets:
+  LicenseAdmin:
+    type: application
+    platform: iOS
+    sources:
+      - LicenseAdmin
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.sushenting.licenseadmin
+        PRODUCT_NAME: LicenseAdmin
+        MARKETING_VERSION: "1.5.0"
+        CURRENT_PROJECT_VERSION: "16"
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "5.0"
+        SWIFT_OPTIMIZATION_LEVEL: "-O"
+        SWIFT_COMPILATION_MODE: wholemodule
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_STYLE: Manual
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+    info:
+      path: LicenseAdmin/Info.plist
+      properties:
+        CFBundleDisplayName: 随身听授权
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UIUserInterfaceStyle: Automatic
+        ITSAppUsesNonExemptEncryption: false
+        NSFaceIDUsageDescription: 用它确认是你本人在看卡密，别人拿你手机进不来。
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
