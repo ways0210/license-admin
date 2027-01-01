@@ -15,8 +15,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.sushenting.licenseadmin
         PRODUCT_NAME: LicenseAdmin
-        MARKETING_VERSION: "1.5.0"
-        CURRENT_PROJECT_VERSION: "16"
+        MARKETING_VERSION: "1.5.1"
+        CURRENT_PROJECT_VERSION: "17"
         TARGETED_DEVICE_FAMILY: "1"
         SWIFT_VERSION: "5.0"
         SWIFT_OPTIMIZATION_LEVEL: "-O"
